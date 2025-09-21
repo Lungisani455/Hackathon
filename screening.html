@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screening - AI Study Assistant</title>
+<style>
+body { font-family: Arial; background: #f4f7f9; text-align: center; padding: 50px; }
+.container { max-width: 600px; margin: auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px #ccc; text-align: left; }
+button { padding: 10px 20px; margin-top: 20px; border: none; border-radius: 5px; background: #4facfe; color: #fff; cursor: pointer; }
+h2, h3 { text-align: center; }
+label { display: block; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<div class="container" id="screeningContainer" style="display:none;">
+    <h2>Learner Screening</h2>
+    <form id="screeningForm">
+        <h3>Learning Preferences</h3>
+        <p>1. When learning a new topic, I prefer:</p>
+        <label><input type="radio" name="q1" value="Visual" required> Watching diagrams or videos</label>
+        <label><input type="radio" name="q1" value="Auditory"> Listening to explanations</label>
+        <label><input type="radio" name="q1" value="Kinesthetic"> Doing it myself</label>
+
+        <p>2. I remember information best if I:</p>
+        <label><input type="radio" name="q2" value="Visual" required> See it visually (charts, diagrams)</label>
+        <label><input type="radio" name="q2" value="Auditory"> Hear it explained</label>
+        <label><input type="radio" name="q2" value="Kinesthetic"> Practice or perform it myself</label>
+
+        <button type="submit">Submit</button>
+    </form>
+    <button id="logoutBtn">Logout</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const loggedInUser = localStorage.getItem("loggedInUser");
+    if(!loggedInUser){
+        alert("Please log in first!");
+        window.location.href = "welcome.html";
+        return;
+    }
+
+    // Show container only if logged in
+    document.getElementById('screeningContainer').style.display = 'block';
+
+    // --- Screening form submission ---
+    document.getElementById('screeningForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        let tally = {Visual:0, Auditory:0, Kinesthetic:0};
+
+        if(formData.get('q1')) tally[formData.get('q1')]++;
+        if(formData.get('q2')) tally[formData.get('q2')]++;
+
+        const learningStyle = Object.keys(tally).reduce((a,b) => tally[a] >= tally[b] ? a : b);
+
+        localStorage.setItem('learningStyle', learningStyle);
+
+        window.location.href = "dashboard.html";
+    });
+
+    // --- Logout ---
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('loggedInUser');
+        localStorage.removeItem('learningStyle');
+        window.location.href = "welcome.html";
+    });
+});
+</script>
+
+</body>
+</html>

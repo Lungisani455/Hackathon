@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Study Assistant Dashboard - Physics Demo</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f4f7f9; margin: 0; padding: 0; }
+header { background: #4facfe; color: #fff; padding: 20px; text-align: center; }
+.container { display: flex; max-width: 1000px; margin: 30px auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px #ccc; }
+.sidebar { min-width: 220px; background: #e0e7ff; padding: 30px; display: flex; flex-direction: column; gap: 15px; }
+.sidebar button { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; background: #4facfe; color: #fff; font-weight: bold; cursor: pointer; }
+.main-content { flex: 1; padding: 30px; }
+.output { margin-top: 20px; background: #e0e7ff; padding: 15px; border-radius: 8px; white-space: pre-wrap; min-height: 200px; }
+.quiz-form input, .quiz-form textarea { width: 100%; margin: 5px 0; }
+.progress { margin-top: 15px; background: #fff; padding: 10px; border-radius: 6px; border: 1px solid #ccc; }
+.slide { margin-bottom: 15px; padding: 10px; background: #fff; border-left: 5px solid #4facfe; border-radius: 4px; display: none; }
+.slide.active { display: block; }
+button.nav { margin: 5px; padding: 8px 12px; border-radius: 4px; border: none; background: #4facfe; color: #fff; cursor: pointer; }
+iframe.lesson-video { width: 100%; height: 315px; margin: 10px 0; border-radius: 8px; }
+audio { width: 100%; margin: 10px 0; }
+</style>
+</head>
+<body>
+<header>
+<h1>AI Study Assistant Dashboard - Physics Demo</h1>
+</header>
+
+<div class="container">
+    <div class="sidebar">
+        <button id="summaryBtn">Generate Physics Lesson</button>
+        <button id="quizBtn">Generate Quiz</button>
+        <button id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="main-content">
+        <h2>Welcome, <span id="usernameDisplay">Student</span></h2>
+        <div class="output" id="outputArea">Results will appear here...</div>
+        <div id="navigationButtons" style="margin-top:10px;"></div>
+        <div class="quiz-form" id="quizForm"></div>
+        <div class="progress" id="progressDisplay">Progress: 0 lessons completed</div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- Lock dashboard if not logged in ---
+    const loggedInUser = localStorage.getItem("loggedInUser");
+    if(!loggedInUser){
+        alert("Please log in first!");
+        window.location.href = "welcome.html";
+        return;
+    }
+    document.getElementById('usernameDisplay').textContent = loggedInUser;
+
+    // --- Lessons ---
+    const lessons = {
+        Physics: {
+            Visual: [
+                {
+                    topic: "Newton's Laws of Motion",
+                    content: [
+                         `Slide 1: Introduction — Newton's Laws of Motion form the foundation of classical mechanics. In this lesson, we explore the fundamental principles of motion, inertia, force, and reaction. You will understand how objects behave under different forces and how these laws govern everyday life. Real-world examples, such as a ball rolling on the ground or a car stopping at a traffic light, are used to explain these concepts in detail. By the end of this introduction, you will have a solid foundation to comprehend how forces interact with matter in both simple and complex scenarios.`,
+            
+                        `Slide 2: Explanation — Newton's first law, the law of inertia, states that an object at rest stays at rest and an object in motion continues in motion unless acted upon by an external force. The second law defines the relationship between force, mass, and acceleration, expressed as F=ma. The third law, action and reaction, explains that for every action there is an equal and opposite reaction. Each of these laws is illustrated with examples, such as a rocket launching, a person pushing a shopping cart, or a swimmer pushing against water. Detailed paragraphs highlight the connections among the laws and their practical relevance.`,
+            
+                         `Slide 3: Application — Applying Newton's Laws in real-life situations helps solidify understanding. Consider a rocket: its engines push gas downwards, and the rocket moves upwards in response, illustrating action and reaction. In car crashes, seat belts prevent passengers from continuing forward due to inertia. Sports activities, like kicking a ball, involve forces that accelerate objects, demonstrating the second law. Each paragraph provides step-by-step reasoning on how the laws explain these phenomena, helping you visualize and analyze forces in your environment.`,
+            
+                        `Slide 4: Advanced Concepts — Beyond basic examples, we consider complex scenarios. Non-inertial frames, like accelerating elevators or rotating merry-go-rounds, create pseudo-forces that affect motion analysis. Friction impacts the net forces acting on objects, modifying acceleration. Equilibrium situations, such as bridges or suspended objects, require balancing multiple forces. Each paragraph explains these advanced ideas clearly, highlighting patterns, exceptions, and strategies for critical thinking when analyzing forces in intricate situations.`,
+            
+                        `Slide 5: Summary — This lesson concludes by recapping all key concepts. Newton's three laws, their applications, and advanced force scenarios are summarized in paragraphs that reinforce learning. You should now be able to identify forces acting on objects, apply formulas to calculate accelerations, and predict reactions in various contexts. This summary ensures you are prepared to tackle the quiz questions and apply your knowledge confidently in both theoretical and practical exercises.`
+        ],
+                    video: "https://www.youtube.com/embed/kKKM8Y-u7ds"
+                }
+            ],
+            Auditory: [
+                {
+                    topic: "Newton's Laws of Motion - Audio",
+                    content: [
+                        "Slide 1: Introduction — Listen to a detailed explanation of inertia, force, and reaction in full paragraph descriptions.",
+                        "Slide 2: Explanation — Hear how Newton's first, second, and third laws work with real-life examples.",
+                        "Slide 3: Application — Listen to applications like rockets, car crashes, and sports movements explained thoroughly.",
+                        "Slide 4: Q&A Style — Audio explanation of complex forces and equilibrium scenarios with reasoning in full paragraphs.",
+                        "Slide 5: Summary — A narrated recap reinforces the main points."
+                    ],
+                    audio: [
+                        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+                        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+                        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+                        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"
+                    ]
+                }
+            ]
+        }
+    };
+
+    // --- State ---
+    let lastLesson = null;
+    let currentSlide = 0;
+    let progress = parseInt(localStorage.getItem('progress')) || 0;
+
+    function updateProgressDisplay() {
+        document.getElementById('progressDisplay').textContent = `Progress: ${progress} lessons completed`;
+    }
+    updateProgressDisplay();
+
+    function getRandomLesson() {
+        const styles = ["Visual", "Auditory"];
+        const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+        const pool = lessons.Physics[randomStyle];
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function showSlide(index) {
+        const slides = document.querySelectorAll(".slide");
+        slides.forEach(s => s.classList.remove("active"));
+        if(slides[index]) slides[index].classList.add("active");
+    }
+
+    // --- Generate Lesson ---
+    document.getElementById('summaryBtn').addEventListener('click', () => {
+        lastLesson = getRandomLesson();
+        currentSlide = 0;
+        let html = `<h3>${lastLesson.topic}</h3>`;
+        lastLesson.content.forEach((slide, index) => {
+            html += `<div class="slide">${slide}`;
+            if(lastLesson.audio && lastLesson.audio[index]){
+                html += `<audio controls autoplay><source src="${lastLesson.audio[index]}" type="audio/mpeg"></audio>`;
+            }
+            html += `</div>`;
+        });
+        if(lastLesson.video) html += `<iframe class="lesson-video" src="${lastLesson.video}" frameborder="0" allowfullscreen></iframe>`;
+        document.getElementById('outputArea').innerHTML = html;
+
+        const navDiv = document.getElementById('navigationButtons');
+        navDiv.innerHTML = `<button class="nav" id="prevSlide">Previous</button>
+                            <button class="nav" id="nextSlide">Next</button>`;
+        showSlide(currentSlide);
+
+        document.getElementById('prevSlide').onclick = () => { if(currentSlide>0) currentSlide--; showSlide(currentSlide); };
+        document.getElementById('nextSlide').onclick = () => { if(currentSlide<lastLesson.content.length-1) currentSlide++; showSlide(currentSlide); };
+
+        document.getElementById('quizForm').innerHTML = '';
+    });
+
+    // --- Quiz ---
+    document.getElementById('quizBtn').addEventListener('click', () => {
+        if(!lastLesson){
+            alert("Generate a lesson first!");
+            return;
+        }
+        document.getElementById('outputArea').innerHTML = '';
+        document.getElementById('navigationButtons').innerHTML = '';
+
+        const quizDiv = document.getElementById('quizForm');
+        quizDiv.innerHTML = '';
+
+        lastLesson.content.forEach((slide, idx) => {
+            const qDiv = document.createElement('div');
+            qDiv.innerHTML = `<p>Q${idx+1}: What did you learn from: "${slide.substring(0,80)}..."</p>
+                              <textarea name="q${idx}" rows="3"></textarea>`;
+            quizDiv.appendChild(qDiv);
+        });
+
+        const submitBtn = document.createElement('button');
+        submitBtn.textContent = "Submit Answers";
+        submitBtn.onclick = () => {
+            let score = 0;
+            lastLesson.content.forEach((slide, idx) => {
+                const input = document.querySelector(`[name="q${idx}"]`);
+                if(input && input.value.trim()!=="") score++;
+            });
+            alert(`You completed the quiz! Score: ${score} / ${lastLesson.content.length}`);
+            progress++;
+            localStorage.setItem('progress', progress);
+            updateProgressDisplay();
+            quizDiv.innerHTML = '';
+        };
+        quizDiv.appendChild(submitBtn);
+
+        lastLesson = null;
+    });
+
+    // --- Logout ---
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('progress');
+        localStorage.removeItem('loggedInUser');
+        window.location.href = "welcome.html";
+    });
+
+});
+</script>
+</body>
+</html>

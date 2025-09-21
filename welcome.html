@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Study Assistant</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+margin: 0;
+padding: 0;
+background: linear-gradient(to right, #4facfe, #00f2fe);
+color: #fff;
+text-align: center;
+}
+.container {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+height: 100vh;
+}
+h1 { font-size: 2.5em; margin-bottom: 10px; }
+p { font-size: 1.2em; margin-bottom: 20px; }
+.buttons { margin: 20px 0; }
+.buttons button {
+background: #fff;
+color: #333;
+border: none;
+padding: 12px 24px;
+margin: 10px;
+border-radius: 8px;
+font-size: 1em;
+cursor: pointer;
+transition: 0.3s;
+}
+.buttons button:hover { background: #333; color: #fff; }
+.features {
+display: flex;
+justify-content: center;
+gap: 20px;
+margin-top: 30px;
+}
+.feature {
+background: rgba(255, 255, 255, 0.1);
+padding: 20px;
+border-radius: 10px;
+width: 150px;
+text-align: center;
+}
+.feature img { width: 60px; height: 60px; }
+.feature h3 { margin: 10px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>EduAdapt</h1>
+<p>Learning for every South African Child</p>
+<div class="buttons">
+<button id="loginBtn">Login</button>
+<button id="registerBtn">Register</button>
+</div>
+</div>
+<script>
+document.getElementById("loginBtn").addEventListener("click", () => {
+window.location.href = "login.html"; });
+document.getElementById("registerBtn").addEventListener("click", () => {
+window.location.href = "register.html"; });
+</script>
+</body>
+</html>

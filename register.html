@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register - AI Study Assistant</title>
+<style>
+body { font-family: Arial, sans-serif; background: linear-gradient(to right, #4facfe, #00f2fe); color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; }
+.register-container { background: rgba(0,0,0,0.5); padding: 30px; border-radius: 10px; width: 300px; text-align: center; }
+input[type="text"], input[type="email"], input[type="password"], input[type="number"] { width: 90%; padding: 10px; margin: 10px 0; border-radius: 5px; border: none; }
+button { width: 95%; padding: 10px; margin-top: 15px; border-radius: 5px; border: none; background: #fff; color: #333; font-weight: bold; cursor: pointer; }
+button:hover { background: #333; color: #fff; }
+.back { margin-top: 10px; cursor: pointer; text-decoration: underline; color: #fff; }
+</style>
+</head>
+<body>
+<div class="register-container">
+<h2>Register</h2>
+<form id="registerForm">
+<input type="text" id="username" placeholder="Username" required><br>
+<input type="email" id="email" placeholder="Email" required><br>
+<input type="password" id="password" placeholder="Password" required><br>
+<input type="number" id="age" placeholder="Enter your age" required><br>
+<button type="submit">Register</button>
+</form>
+<div class="back" onclick="window.location.href='welcome.html'">← Back to Welcome Page</div>
+</div>
+
+<script>
+const registerForm = document.getElementById('registerForm');
+registerForm.addEventListener('submit', function(event){
+    event.preventDefault();
+
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const age = parseInt(document.getElementById('age').value.trim());
+
+    if(!username || !email || !password || !age) return alert("Please fill in all fields!"), false;
+    if(age < 5 || age > 25) return alert("You must be between 5 and 25 years old to register!"), false;
+
+    // --- Password validation: min 8 chars ---
+    const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()]).{8,}$/;
+    if(!passRegex.test(password)) {
+        return alert("Password must be at least 8 characters long and include uppercase, lowercase, number, and special character!");
+    }
+
+    // --- Check existing user ---
+    const existingUser = JSON.parse(localStorage.getItem("user"));
+    if(existingUser && (existingUser.username === username || existingUser.email === email)) {
+        return alert("Username or email already registered!");
+    }
+
+    // --- Save user ---
+    localStorage.setItem("user", JSON.stringify({username,email,password,age}));
+    alert(`Registration successful! You can now log in, ${username}`);
+    window.location.href = "login.html";
+});
+</script>
+</body>
+</html>
